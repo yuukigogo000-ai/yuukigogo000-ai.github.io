@@ -108,12 +108,14 @@ const CONTENT = [
   ['/', 'excludes', 'utsushimi-tower', '身代わりの塔は入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'utsushimi-tower', '身代わりの塔は sitemap に載せていない'],
   ['/sitemap.xml', 'excludes', 'photo-roguelike', 'sitemap にもまだ載せていない'],
-  ['/house-grandprix/privacy.html', 'includes', 'Content-Security-Policy', 'Android 版のプライバシーポリシーにCSPが入っている'],
-  ['/house-grandprix/privacy.html', 'includes', "default-src 'none'", 'Android 版のプライバシーポリシーは何も読み込まない'],
-  ['/house-grandprix/privacy.html', 'excludes', '<script', 'Android 版のプライバシーポリシーにスクリプトがない'],
-  ['/house-grandprix/privacy.html', 'includes', 'name="robots" content="noindex"', 'Android 版のプライバシーポリシーは検索に出さない'],
-  ['/house-grandprix/privacy.html', 'includes', '外へ通信しません', 'Android 版のプライバシーポリシーに「外へ通信しません」がある'],
-  ['/house-grandprix/privacy.html', 'includes', 'does not communicate over the network', 'Android 版のプライバシーポリシーの英語にも同じことが書いてある'],
+  // ここから下の 'matches' / 'not-matches' は、HTML のコメントを除いた本文に大文字小文字を区別しない正規表現を当てる
+  // (コメントアウトした meta や大文字の <SCRIPT> で素通りしないため。Codex r1 の指摘)
+  ['/house-grandprix/privacy.html', 'matches', String.raw`<head>[\s\S]*<meta http-equiv="Content-Security-Policy" content="default-src 'none'; [^"]*">[\s\S]*</head>`, 'Android 版のプライバシーポリシーは head の CSP で何も読み込まない'],
+  ['/house-grandprix/privacy.html', 'not-matches', String.raw`<script\b`, 'Android 版のプライバシーポリシーにスクリプトがない(大文字も)'],
+  ['/house-grandprix/privacy.html', 'not-matches', String.raw`\son[a-z]+\s*=`, 'Android 版のプライバシーポリシーにインラインのイベント処理がない'],
+  ['/house-grandprix/privacy.html', 'matches', String.raw`<head>[\s\S]*<meta name="robots" content="noindex">[\s\S]*</head>`, 'Android 版のプライバシーポリシーは検索に出さない(head の robots meta)'],
+  ['/house-grandprix/privacy.html', 'matches', '外へ通信しません', 'Android 版のプライバシーポリシーに「外へ通信しません」がある'],
+  ['/house-grandprix/privacy.html', 'matches', 'does not communicate over the network', 'Android 版のプライバシーポリシーの英語にも同じことが書いてある'],
   ['/', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは sitemap に載せていない'],
 ];
@@ -163,11 +165,19 @@ for (const [p, mode, needle, why] of CONTENT) {
     const r = await body(p);
     if (r.status !== 200) { ok = false; detail = 'status ' + r.status; }
     else {
-      const has = r.text.includes(needle);
-      ok = mode === 'includes' ? has : !has;
-      detail = mode === 'includes'
-        ? (has ? '含む' : '含まない')
-        : (has ? '含んでしまっている' : '含まない');
+      if (mode === 'matches' || mode === 'not-matches') {
+        const has = new RegExp(needle, 'i').test(r.text.replace(/<!--[\s\S]*?-->/g, ''));
+        ok = mode === 'matches' ? has : !has;
+        detail = mode === 'matches'
+          ? (has ? '合う' : '合わない')
+          : (has ? '合ってしまっている' : '合わない');
+      } else {
+        const has = r.text.includes(needle);
+        ok = mode === 'includes' ? has : !has;
+        detail = mode === 'includes'
+          ? (has ? '含む' : '含まない')
+          : (has ? '含んでしまっている' : '含まない');
+      }
     }
   } catch (e) { ok = false; detail = 'ERR ' + e.message; }
   record(ok, `CONTENT ${p} ${mode} "${needle}" -> ${detail}`);
