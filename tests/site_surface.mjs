@@ -41,6 +41,7 @@ const MUST_BE_OPEN = [
   ['/utsushimi-tower/licenses.html', '身代わりの塔 部品と書体'],
   ['/utsushimi-tower/sw.js', '身代わりの塔 オフライン用ServiceWorker'],
   ['/utsushimi-tower/manifest.webmanifest', '身代わりの塔 マニフェスト'],
+  ['/house-grandprix/privacy.html', 'ハウス・グランプリ Android 版のプライバシーポリシー(Play Console に登録・入口と sitemap には載せない)'],
   ['/toaster-daily/', 'toaster-daily(YouTube 自動アップロードの OAuth アプリのホーム・URLを知っている人だけ・noindex)'],
   ['/toaster-daily/privacy.html', 'toaster-daily プライバシーポリシー(Google の OAuth 同意画面に登録)'],
   ['/line-auto-reply/', 'LINE自動返信ボット 手順'],
@@ -107,6 +108,14 @@ const CONTENT = [
   ['/', 'excludes', 'utsushimi-tower', '身代わりの塔は入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'utsushimi-tower', '身代わりの塔は sitemap に載せていない'],
   ['/sitemap.xml', 'excludes', 'photo-roguelike', 'sitemap にもまだ載せていない'],
+  ['/house-grandprix/privacy.html', 'includes', 'Content-Security-Policy', 'Android 版のプライバシーポリシーにCSPが入っている'],
+  ['/house-grandprix/privacy.html', 'includes', "default-src 'none'", 'Android 版のプライバシーポリシーは何も読み込まない'],
+  ['/house-grandprix/privacy.html', 'excludes', '<script', 'Android 版のプライバシーポリシーにスクリプトがない'],
+  ['/house-grandprix/privacy.html', 'includes', 'name="robots" content="noindex"', 'Android 版のプライバシーポリシーは検索に出さない'],
+  ['/house-grandprix/privacy.html', 'includes', '外へ通信しません', 'Android 版のプライバシーポリシーに「外へ通信しません」がある'],
+  ['/house-grandprix/privacy.html', 'includes', 'does not communicate over the network', 'Android 版のプライバシーポリシーの英語にも同じことが書いてある'],
+  ['/', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは入口に載せていない'],
+  ['/sitemap.xml', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは sitemap に載せていない'],
 ];
 
 async function head(path) {
