@@ -142,6 +142,8 @@ console.log("\n[4] ハウス・グランプリ Android 版のプライバシー�
       en: text.includes("This app has no internet permission and does not communicate over the network."),
       iosJa: text.includes("iOS 版は、アプリの中の決まりで外への接続を止めていて、外へ通信しません。"),
       iosEn: text.includes("The iOS version blocks outside connections with a rule inside the app and does not communicate over the network."),
+      iosBackup: text.includes("新しい端末への移し替えに入らないという説明は、Android 版の話です。")
+        && text.includes("excluded from operating-system cloud backups and device-to-device transfers applies to the Android version."),
       iosSections: [...document.querySelectorAll("article#ja > section#ios, article#en > section#ios-en")].length,
     };
   });
@@ -154,7 +156,7 @@ console.log("\n[4] ハウス・グランプリ Android 版のプライバシー�
   const allowed = ["#ja", "#en", "https://github.com/yuukigogo000-ai/yuukigogo000-ai.github.io/issues"];
   ok(r.links.length > 0 && r.links.every((h) => allowed.includes(h)), "リンク先は #ja・#en・GitHub Issues だけ", r.links.join(" "));
   ok(r.ja && r.en, "画面に「外へ通信しません」と英語の同じ文が見えている");
-  ok(r.iosJa && r.iosEn && r.iosSections === 2, "iOS 版の節が日本語と英語の両方にあり、iOS の通信の文が見えている(作業票 WO_IOS_SUBMIT_2)", String(r.iosSections));
+  ok(r.iosJa && r.iosEn && r.iosBackup && r.iosSections === 2, "iOS 版の節が日本語と英語の両方にあり、iOS の通信の文が見えている(作業票 WO_IOS_SUBMIT_2)", String(r.iosSections));
   ok(errors.length === 0, "JSエラーなし", errors.join(" / "));
   await ctx.close();
 }
