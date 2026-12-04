@@ -116,6 +116,8 @@ const CONTENT = [
   ['/house-grandprix/privacy.html', 'not-matches', String.raw`\son[a-z]+\s*=`, 'Android 版のプライバシーポリシーにインラインのイベント処理がない'],
   ['/house-grandprix/privacy.html', 'includes', '外へ通信しません', 'Android 版のプライバシーポリシーに「外へ通信しません」がある'],
   ['/house-grandprix/privacy.html', 'includes', 'does not communicate over the network', 'Android 版のプライバシーポリシーの英語にも同じことが書いてある'],
+  ['/house-grandprix/privacy.html', 'includes', '<section id="ios"><h2>iOS 版(iPhone)</h2>', 'プライバシーポリシーに iOS 版の節がある(作業票 WO_IOS_SUBMIT_2)'],
+  ['/house-grandprix/privacy.html', 'includes', '<section id="ios-en"><h2>iOS version (iPhone)</h2>', 'プライバシーポリシーの英語にも iOS 版の節がある'],
   ['/', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは sitemap に載せていない'],
 ];
