@@ -108,14 +108,14 @@ const CONTENT = [
   ['/', 'excludes', 'utsushimi-tower', '身代わりの塔は入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'utsushimi-tower', '身代わりの塔は sitemap に載せていない'],
   ['/sitemap.xml', 'excludes', 'photo-roguelike', 'sitemap にもまだ載せていない'],
-  // ここから下の 'matches' / 'not-matches' は、HTML のコメントを除いた本文に大文字小文字を区別しない正規表現を当てる
-  // (コメントアウトした meta や大文字の <SCRIPT> で素通りしないため。Codex r1 の指摘)
-  ['/house-grandprix/privacy.html', 'matches', String.raw`<head>[\s\S]*<meta http-equiv="Content-Security-Policy" content="default-src 'none'; [^"]*">[\s\S]*</head>`, 'Android 版のプライバシーポリシーは head の CSP で何も読み込まない'],
-  ['/house-grandprix/privacy.html', 'not-matches', String.raw`<script\b`, 'Android 版のプライバシーポリシーにスクリプトがない(大文字も)'],
+  // 'starts-with' = 応答の先頭がこの字で始まる(head の最初の子が charset・robots・CSP の meta で、その前に何も挟まらない)
+  // 'not-matches' = 応答の全体(コメントも含む)に大文字小文字を区別しない正規表現が当たらない
+  // 実際に解析された DOM の検査は tests/csp_check.mjs の [4] で行う
+  ['/house-grandprix/privacy.html', 'starts-with', `<!doctype html>\n<html lang="ja"><head><meta charset="utf-8">\n<meta name="robots" content="noindex">\n<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">\n`, 'Android 版のプライバシーポリシーは head の先頭で noindex と CSP(何も読み込まない)を宣言している'],
+  ['/house-grandprix/privacy.html', 'not-matches', String.raw`<script\b`, 'Android 版のプライバシーポリシーにスクリプトの字がどこにもない(大文字・コメントの中も)'],
   ['/house-grandprix/privacy.html', 'not-matches', String.raw`\son[a-z]+\s*=`, 'Android 版のプライバシーポリシーにインラインのイベント処理がない'],
-  ['/house-grandprix/privacy.html', 'matches', String.raw`<head>[\s\S]*<meta name="robots" content="noindex">[\s\S]*</head>`, 'Android 版のプライバシーポリシーは検索に出さない(head の robots meta)'],
-  ['/house-grandprix/privacy.html', 'matches', '外へ通信しません', 'Android 版のプライバシーポリシーに「外へ通信しません」がある'],
-  ['/house-grandprix/privacy.html', 'matches', 'does not communicate over the network', 'Android 版のプライバシーポリシーの英語にも同じことが書いてある'],
+  ['/house-grandprix/privacy.html', 'includes', '外へ通信しません', 'Android 版のプライバシーポリシーに「外へ通信しません」がある'],
+  ['/house-grandprix/privacy.html', 'includes', 'does not communicate over the network', 'Android 版のプライバシーポリシーの英語にも同じことが書いてある'],
   ['/', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'house-grandprix', 'Android 版のプライバシーポリシーは sitemap に載せていない'],
 ];
@@ -165,12 +165,13 @@ for (const [p, mode, needle, why] of CONTENT) {
     const r = await body(p);
     if (r.status !== 200) { ok = false; detail = 'status ' + r.status; }
     else {
-      if (mode === 'matches' || mode === 'not-matches') {
-        const has = new RegExp(needle, 'i').test(r.text.replace(/<!--[\s\S]*?-->/g, ''));
-        ok = mode === 'matches' ? has : !has;
-        detail = mode === 'matches'
-          ? (has ? '合う' : '合わない')
-          : (has ? '合ってしまっている' : '合わない');
+      if (mode === 'starts-with') {
+        ok = r.text.startsWith(needle);
+        detail = ok ? '先頭が合う' : '先頭が合わない';
+      } else if (mode === 'not-matches') {
+        const has = new RegExp(needle, 'i').test(r.text);
+        ok = !has;
+        detail = has ? '合ってしまっている' : '合わない';
       } else {
         const has = r.text.includes(needle);
         ok = mode === 'includes' ? has : !has;

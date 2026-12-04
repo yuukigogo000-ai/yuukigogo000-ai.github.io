@@ -121,6 +121,40 @@ if (MUTATE) {
   await ctx.close();
 }
 
+console.log("\n[4] ハウス・グランプリ Android 版のプライバシーポリシー: 解析された DOM で確かめる");
+{
+  const { ctx, page, errors } = await open("/house-grandprix/privacy.html");
+  const r = await page.evaluate(() => {
+    const csp = document.head.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    const robots = document.head.querySelector('meta[name="robots"]');
+    const withHandler = [...document.querySelectorAll("*")].filter((el) =>
+      [...el.attributes].some((a) => /^on/i.test(a.name))).length;
+    const text = document.body ? document.body.innerText : "";
+    return {
+      csp: csp ? csp.content : "",
+      robots: robots ? robots.content : "",
+      scripts: document.scripts.length,
+      handlers: withHandler,
+      embeds: document.querySelectorAll("iframe,frame,object,embed,form,link[rel~=stylesheet],img,video,audio,source,base").length,
+      resources: performance.getEntriesByType("resource").map((e) => e.name),
+      links: [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")),
+      ja: text.includes("このアプリはインターネットの許可を持たず、外へ通信しません。"),
+      en: text.includes("This app has no internet permission and does not communicate over the network."),
+    };
+  });
+  ok(r.csp.startsWith("default-src 'none';"), "CSP は head にあり default-src 'none'", r.csp);
+  ok(r.robots === "noindex", "robots noindex は head にある", r.robots);
+  ok(r.scripts === 0, "script 要素が 0 個", String(r.scripts));
+  ok(r.handlers === 0, "on* の属性が 0 個", String(r.handlers));
+  ok(r.embeds === 0, "外の物を読む・送る要素(iframe・form・画像・外部CSS など)が 0 個", String(r.embeds));
+  ok(r.resources.length === 0, "ページが読み込んだ物が 0 件", r.resources.join(" / "));
+  const allowed = ["#ja", "#en", "https://github.com/yuukigogo000-ai/yuukigogo000-ai.github.io/issues"];
+  ok(r.links.length > 0 && r.links.every((h) => allowed.includes(h)), "リンク先は #ja・#en・GitHub Issues だけ", r.links.join(" "));
+  ok(r.ja && r.en, "画面に「外へ通信しません」と英語の同じ文が見えている");
+  ok(errors.length === 0, "JSエラーなし", errors.join(" / "));
+  await ctx.close();
+}
+
 console.log("\n[3] HONMONO 画素判定: Worker(blob:)と WebAssembly が CSP で殺されていないか");
 {
   const { ctx, page } = await open("/honmono/checker/");
