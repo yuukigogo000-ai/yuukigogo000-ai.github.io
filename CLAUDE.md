@@ -20,6 +20,7 @@
 - 公開面: `node tests/site_surface.mjs`(実サイトに対して「開いてよいもの/閉じるべきもの」を両方検査する)
 - Replier 告知ページの後始末: `node tests/reply_ai_tombstone.mjs`(`--mutate` で検査器自身を確認)
 - Replier: `cd reply-ai-app && npm test`。見た目の変更はソース側 → `npm run build` → `reply-ai/` を検査
+- 身代わりの塔の告知ページと墓標: `node tests/utsushimi_tombstone.mjs`(`--mutate` で自己検査・実ブラウザ・`CHROMIUM_PATH` が要る)
 - CSP: `node tests/csp_check.mjs`(`--mutate` で自己検査)。全公開ページを実ブラウザで開き、
   CSP違反0・JSエラー0を見る。HONMONOの画素判定は実画像を1枚流して Worker(blob:)と wasm が生きているか確認する
 - HONMONO: `python honmono/tests/verify_site.py`(`--selftest`)/ `node honmono/tests/test_pages_smoke.js`(`--mutate`)
@@ -40,8 +41,8 @@
     返ってきたのは `403 Invalid Access Key`(ダミーキーのため)。CORS遮断なら `Failed to fetch` になり
     HTTPステータスすら取れない。ただし**有効な鍵での通しは未実施**
   - ⚠ サイトに戻してはいけない。戻すと CSP の `connect-src 'self'` で楽天APIが遮断される
-- 公開停止中 = `/surf/`(波チェック)・`/reply-ai/`(Replier)。どちらも告知ページのみ
-- `/reply-ai/sw.js` は「墓標」。PWAとして端末に残った旧アプリを解除して消すためのもの。**消さない**
+- 公開停止中 = `/surf/`(波チェック)・`/reply-ai/`(Replier)・`/utsushimi-tower/`(身代わりの塔・2026-12-24・コンテストの応募の条件のため戻さない)。どれも告知ページのみ
+- `/reply-ai/sw.js` と `/utsushimi-tower/sw.js` は「墓標」。PWAとして端末に残った旧アプリを解除して消すためのもの。**消さない**
 - 配信しないもの = `reply-ai-app/` `tests/` `honmono/tests/` `CLAUDE.md` `desktop/`
   `pachinko/desktop/` と内部の企画資料。詳細と理由は `_config.yml` に書いてある
 - `honmono/design/AI_DETECTOR_EVAL.md` と `dataset_licenses.json` は
