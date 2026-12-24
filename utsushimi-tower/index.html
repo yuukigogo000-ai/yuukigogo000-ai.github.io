@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PA/cCSKN6j0jBdidOgjDavFrd7Ie/V1CAfPejJB2f08='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>公開を停止しました</title>
 <style>
@@ -16,5 +16,11 @@
 <main>
   <h1>このページは公開を停止しました。</h1>
 </main>
+<script>
+  // 前に開いた端末に残っている古いアプリ一式(オフライン用)を、このページを開いた時点で消す。
+  // 同じサイトのほかのアプリには触らない。通信は要らない(sw.js が届く前に電波が切れても消える)。
+  if ('caches' in window) caches.keys().then((names) => names.filter((k) => k.startsWith('mawari-tower-')).forEach((k) => caches.delete(k))).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((regs) => regs.filter((r) => r.scope === new URL('/utsushimi-tower/', location.href).href).forEach((r) => r.unregister())).catch(() => {});
+</script>
 </body>
 </html>

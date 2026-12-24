@@ -6,7 +6,7 @@
 // を見る。
 //
 // 使い方: CHROMIUM_PATH=... node tests/utsushimi_tombstone.mjs [--mutate]
-//   --mutate は墓標を3通りに壊して、それぞれで検査が落ちることを確かめる。
+//   --mutate は墓標とページを5通りに壊して、それぞれで検査が落ちることを確かめる。
 
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
@@ -24,17 +24,26 @@ const tmp = mkdtempSync(join(tmpdir(), 'utsu-tomb-'));
 const tar = execFileSync('git', ['archive', '--format=tar', OLD, 'utsushimi-tower'], { cwd: ROOT, maxBuffer: 1 << 30 });
 execFileSync('tar', ['-xf', '-', '-C', '.'], { cwd: tmp, input: tar });
 
+const NEW_PAGE = readFileSync(join(ROOT, 'utsushimi-tower/index.html'), 'utf8');
 const NEW_SW = readFileSync(join(ROOT, 'utsushimi-tower/sw.js'), 'utf8');
-const CASES = [['通常', (s) => s]];
-if (process.argv.includes('--mutate')) CASES.splice(0, 1,
-  ['変異: 名前を見ずに全部消す', (s) => s.replace("k.startsWith('mawari-tower-')", 'true')],
-  ['変異: 保存した一式を消さない', (s) => s.replace('caches.delete(k)', 'k')],
-  ['変異: 登録を解除しない', (s) => s.replace('await self.registration.unregister();', '')]);
+const same = (s) => s;
+const noScript = (h) => h.replace(/<script>[\s\S]*?<\/script>/, '');
+const NO_SW = null; // sw.js が届かない(告知を開いた直後に電波が切れた)
+const CASES = [['通常: 墓標だけで消える', same, noScript], ['通常: sw.js が届かなくてもページだけで消える', NO_SW, same], ['通常: 両方(公開する形)', same, same]];
+const MUTATE = process.argv.includes('--mutate');
+if (MUTATE) CASES.splice(0, CASES.length,
+  ['変異: 墓標が名前を見ずに全部消す', (s) => s.replace("k.startsWith('mawari-tower-')", 'true'), noScript],
+  ['変異: 墓標が保存した一式を消さない', (s) => s.replace('caches.delete(k)', 'k'), noScript],
+  ['変異: 墓標が登録を解除しない', (s) => s.replace('await self.registration.unregister();', ''), noScript],
+  ['変異: ページの処理を CSP が止める', NO_SW, (h) => h.replace(/script-src 'sha256-/, "script-src 'sha256-x")],
+  ['変異: ページが名前を見ずに全部消す', NO_SW, (h) => { const t = h.replace("k.startsWith('mawari-tower-')", 'true'); return t.replace(/script-src '[^']+'/, "script-src 'unsafe-inline'"); }]);
 
 let dir = tmp;
+let dropSw = false;
 const server = createServer((req, res) => {
   let p = decodeURIComponent(req.url.split(/[?#]/)[0]);
   if (p.endsWith('/')) p += 'index.html';
+  if (dropSw && p.endsWith('/sw.js')) { req.socket.destroy(); return; }
   try {
     const body = p === '/other.html' ? '<!doctype html><title>other</title>' : readFileSync(join(dir, p));
     res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-cache' }); res.end(body);
@@ -49,8 +58,9 @@ async function until(fn, ms) {
   for (;;) { if (await fn()) return true; if (Date.now() > end) return false; await new Promise((r) => setTimeout(r, 200)); }
 }
 
-async function run(change) {
+async function run(changeSw, changePage) {
   const fails = [];
+  dropSw = false;
   const ok = (c, name, extra = '') => { console.log(`  ${c ? 'ok  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); if (!c) fails.push(name); };
   const ctx = await browser.newContext();
   const state = (page) => page.evaluate(async () => ({ caches: await caches.keys(), regs: (await navigator.serviceWorker.getRegistrations()).length, saved: localStorage.getItem('tomb-test') }));
@@ -69,9 +79,10 @@ async function run(change) {
 
   const next = mkdtempSync(join(tmpdir(), 'utsu-new-'));
   cpSync(join(ROOT, 'utsushimi-tower'), join(next, 'utsushimi-tower'), { recursive: true });
-  const sw = change(NEW_SW);
-  if (change('x') !== 'x' || (CASES[0][0] !== '通常' && sw === NEW_SW)) throw new Error('変異を注入できなかった');
-  writeFileSync(join(next, 'utsushimi-tower/sw.js'), sw);
+  const page = changePage(NEW_PAGE);
+  if ((changePage !== same && page === NEW_PAGE) || (changeSw && changeSw !== same && changeSw(NEW_SW) === NEW_SW)) throw new Error('差し替えを注入できなかった');
+  writeFileSync(join(next, 'utsushimi-tower/index.html'), page);
+  if (changeSw) writeFileSync(join(next, 'utsushimi-tower/sw.js'), changeSw(NEW_SW)); else dropSw = true;
   dir = next;
   await game.goto(`${BASE}/utsushimi-tower/`);
   await until(async () => { const s = await state(other); return s.regs === 0 && !s.caches.some((k) => k.startsWith('mawari-tower-')); }, 12000);
@@ -92,10 +103,10 @@ async function run(change) {
 }
 
 let bad = 0;
-for (const [name, change] of CASES) {
+for (const [name, changeSw, changePage] of CASES) {
   console.log(name);
-  const fails = await run(change);
-  if (name === '通常') bad += fails.length;
+  const fails = await run(changeSw, changePage);
+  if (!MUTATE) bad += fails.length;
   else if (!fails.length || fails.some((f) => f.startsWith('準備'))) { bad++; console.log('  NG: 変異を見つけられない'); }
 }
 await browser.close(); server.close();

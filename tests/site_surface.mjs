@@ -103,7 +103,7 @@ const CONTENT = [
   ['/photo-roguelike/sw.js', 'includes', "k.startsWith('house-gp-')", 'ハウス・グランプリのSWは自分の保存領域だけを消す'],
   ['/', 'excludes', 'photo-roguelike', '入口にはまだ載せていない'],
   ['/utsushimi-tower/', 'includes', '公開を停止', '身代わりの塔が告知ページになっている'],
-  ['/utsushimi-tower/', 'not-matches', String.raw`<script\b`, '身代わりの塔の告知ページはスクリプトを読まない'],
+  ['/utsushimi-tower/', 'not-matches', String.raw`<script[^>]*\ssrc|assets/`, '身代わりの塔が旧アプリ本体を読み込んでいない'],
   ['/utsushimi-tower/sw.js', 'includes', 'unregister', '身代わりの塔の墓標SWが自分を解除する'],
   ['/utsushimi-tower/', 'includes', "base-uri 'none'", '身代わりの塔のCSPが base 注入を封じている'],
   ['/utsushimi-tower/', 'includes', 'name="robots" content="noindex"', '身代わりの塔は検索に出さない'],
