@@ -35,7 +35,7 @@ const MIME = {
 // 検査対象 = 公開している画面
 const PAGES = [
   "/", "/band/", "/pachinko/", "/surf/", "/reply-ai/",
-  "/photo-roguelike/", "/photo-roguelike/privacy.html", "/photo-roguelike/licenses.html",
+  "/photo-roguelike/",
   "/utsushimi-tower/",
   "/house-grandprix/privacy.html",
   "/honmono/", "/honmono/checker/", "/honmono/badge/", "/honmono/aicheck/",

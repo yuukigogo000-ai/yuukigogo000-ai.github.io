@@ -31,11 +31,8 @@ const MUST_BE_OPEN = [
   ['/honmono/vendor/models/honmono_v31_int8.onnx.part1', '判定モデル本体'],
   ['/band/', 'セトリズム'],
   ['/pachinko/', 'パチスロ帝国'],
-  ['/photo-roguelike/', 'ハウス・グランプリ(URLを知っている人だけ・入口と sitemap には載せない)'],
-  ['/photo-roguelike/privacy.html', 'ハウス・グランプリ 写真とデータの扱い'],
-  ['/photo-roguelike/licenses.html', 'ハウス・グランプリ ライセンス'],
-  ['/photo-roguelike/sw.js', 'ハウス・グランプリ オフライン用ServiceWorker'],
-  ['/photo-roguelike/manifest.webmanifest', 'ハウス・グランプリ マニフェスト'],
+  ['/photo-roguelike/', 'ハウス・グランプリ(旧 Web 版)公開終了の告知'],
+  ['/photo-roguelike/sw.js', 'ハウス・グランプリ(旧 Web 版)の墓標ServiceWorker'],
   ['/utsushimi-tower/', '身代わりの塔 公開停止の告知'],
   ['/utsushimi-tower/sw.js', '身代わりの塔 の墓標ServiceWorker'],
   ['/house-grandprix/privacy.html', 'ハウス・グランプリ Android 版のプライバシーポリシー(Play Console に登録・入口と sitemap には載せない)'],
@@ -80,6 +77,12 @@ const MUST_BE_CLOSED = [
   ['/utsushimi-tower/licenses.html', '身代わりの塔の部品と書体(消したはず)'],
   ['/utsushimi-tower/icon-512.png', '身代わりの塔のアイコン(消したはず)'],
   ['/utsushimi-tower/art/backdrops/bg_a1_battle.webp', '身代わりの塔の背景の絵(消したはず)'],
+  ['/photo-roguelike/manifest.webmanifest', 'ハウス・グランプリ(旧 Web 版)のPWA定義(消したはず)'],
+  ['/photo-roguelike/privacy.html', 'ハウス・グランプリ(旧 Web 版)の写真とデータの扱い(消したはず)'],
+  ['/photo-roguelike/licenses.html', 'ハウス・グランプリ(旧 Web 版)のライセンス(消したはず)'],
+  ['/photo-roguelike/icon-512.png', 'ハウス・グランプリ(旧 Web 版)のアイコン(消したはず)'],
+  ['/photo-roguelike/art/backdrops/bg_kitchen.webp', 'ハウス・グランプリ(旧 Web 版)の背景の絵(消したはず)'],
+  ['/photo-roguelike/assets/index-CCjMGwia.js', 'ハウス・グランプリ(旧 Web 版)のアプリ本体(消したはず)'],
 ];
 
 // 中身の検査 — ステータスだけでは「別の何かが200を返している」を見抜けない
@@ -97,11 +100,12 @@ const CONTENT = [
   ['/honmono/checker/', 'includes', "connect-src 'self'", 'チェッカーのCSPが外部送信を封じている'],
   ['/pachinko/', 'includes', 'Content-Security-Policy', 'パチスロ帝国にCSPが入っている'],
   ['/photo-roguelike/', 'includes', "base-uri 'none'", 'ハウス・グランプリのCSPが base 注入を封じている'],
-  ['/photo-roguelike/', 'excludes', "'unsafe-inline' 'wasm", 'ハウス・グランプリはインラインscriptを許していない'],
-  ['/photo-roguelike/', 'includes', 'name="robots" content="noindex"', 'ハウス・グランプリは見た目の仕上げまで検索に出さない'],
-  ['/photo-roguelike/privacy.html', 'includes', 'Hugging Face', 'プライバシーの説明に送信先(モデルの読み込み元)が書いてある'],
+  ['/photo-roguelike/', 'includes', '公開を終了', 'ハウス・グランプリ(旧 Web 版)が告知ページになっている'],
+  ['/photo-roguelike/', 'not-matches', String.raw`<script[^>]*\ssrc|assets/`, 'ハウス・グランプリ(旧 Web 版)が旧アプリ本体を読み込んでいない'],
+  ['/photo-roguelike/', 'includes', 'name="robots" content="noindex"', 'ハウス・グランプリ(旧 Web 版)は検索に出さない'],
+  ['/photo-roguelike/sw.js', 'includes', 'unregister', 'ハウス・グランプリ(旧 Web 版)の墓標SWが自分を解除する'],
   ['/photo-roguelike/sw.js', 'includes', "k.startsWith('house-gp-')", 'ハウス・グランプリのSWは自分の保存領域だけを消す'],
-  ['/', 'excludes', 'photo-roguelike', '入口にはまだ載せていない'],
+  ['/', 'excludes', 'photo-roguelike', 'ハウス・グランプリ(旧 Web 版)は入口に載せていない'],
   ['/utsushimi-tower/', 'includes', '公開を停止', '身代わりの塔が告知ページになっている'],
   ['/utsushimi-tower/', 'not-matches', String.raw`<script[^>]*\ssrc|assets/`, '身代わりの塔が旧アプリ本体を読み込んでいない'],
   ['/utsushimi-tower/sw.js', 'includes', 'unregister', '身代わりの塔の墓標SWが自分を解除する'],
@@ -110,7 +114,7 @@ const CONTENT = [
   ['/utsushimi-tower/sw.js', 'includes', "k.startsWith('mawari-tower-')", '身代わりの塔のSWは自分の保存領域だけを消す'],
   ['/', 'excludes', 'utsushimi-tower', '身代わりの塔は入口に載せていない'],
   ['/sitemap.xml', 'excludes', 'utsushimi-tower', '身代わりの塔は sitemap に載せていない'],
-  ['/sitemap.xml', 'excludes', 'photo-roguelike', 'sitemap にもまだ載せていない'],
+  ['/sitemap.xml', 'excludes', 'photo-roguelike', 'ハウス・グランプリ(旧 Web 版)は sitemap に載せていない'],
   // 'starts-with' = 応答の先頭がこの字で始まる(head の最初の子が charset・robots・CSP の meta で、その前に何も挟まらない)
   // 'not-matches' = 応答の全体(コメントも含む)に大文字小文字を区別しない正規表現が当たらない
   // 実際に解析された DOM の検査は tests/csp_check.mjs の [4] で行う

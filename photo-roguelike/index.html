@@ -1,21 +1,26 @@
 <!doctype html>
 <html lang="ja">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="robots" content="noindex" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; manifest-src 'self'" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0a09" />
-    <meta name="description" content="家のモノを撮るとシールのキャラになり、4体の並べ方と作戦で闘技場サーキットを勝ち上がるオートバトルのローグライト。" />
-    <title>ハウス・グランプリ</title>
-    <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="./icon-192.png" />
-    <script type="module" crossorigin src="./assets/index-CCjMGwia.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DHm9VLeF.css">
-  </head>
-  <body>
-    <div id="root"></div>
-    <noscript>このゲームは JavaScript を使います。新しい Chrome か Safari で開いてください。</noscript>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eQ6k83CHY904vHQRGYZYXhsB9/JQbYL5uqQRJyXnOOk='; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公開を終了しました</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; font-family: system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif; line-height: 1.8; text-align: center; }
+  h1 { margin: 0; font-size: 1.125rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>このページは公開を終了しました。</h1>
+</main>
+<script>
+  // 前に開いた端末に残っている古いアプリ一式(オフライン用)と、写真の鑑定に使ったモデルを、このページを開いた時点で消す。
+  // 同じサイトのほかのアプリと、遊んだ記録(IndexedDB の house-gp)には触らない。通信は要らない(sw.js が届く前に電波が切れても消える)。
+  if ('caches' in window) caches.keys().then((names) => names.filter((k) => k.startsWith('house-gp-') || k === 'transformers-cache').forEach((k) => caches.delete(k))).catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then((regs) => regs.filter((r) => r.scope === new URL('/photo-roguelike/', location.href).href).forEach((r) => r.unregister())).catch(() => {});
+</script>
+</body>
 </html>
